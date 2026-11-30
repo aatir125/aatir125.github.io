@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compound Interest Calculator — Free</title>
+<meta name="description" content="Free compound interest calculator. See how your savings grow over time with monthly contributions and compound returns.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Free US Calculators</a>
+  <span>Simple, free tools — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">← All calculators</a></p>
+  <h1>Compound Interest Calculator</h1>
+  <p class="lead">The most powerful idea in money: your money earns money, and then that money earns money too.</p>
+
+  <div class="card">
+    <label for="principal">Starting amount ($)</label>
+    <input type="number" id="principal" min="0" step="100" value="1000" inputmode="decimal">
+    <label for="monthly">Monthly contribution ($)</label>
+    <input type="number" id="monthly" min="0" step="10" value="200" inputmode="decimal">
+    <label for="rate">Annual return (% per year)</label>
+    <input type="number" id="rate" min="0" max="30" step="0.1" value="7" inputmode="decimal">
+    <p class="hint">The long-run US stock market average is roughly 7% after inflation — but no return is guaranteed.</p>
+    <label for="years">How many years?</label>
+    <input type="number" id="years" min="1" max="60" step="1" value="20" inputmode="decimal">
+    <label for="freq">Compounded</label>
+    <select id="freq">
+      <option value="12">Monthly</option>
+      <option value="4">Quarterly</option>
+      <option value="1">Annually</option>
+    </select>
+    <button onclick="calc()">See my money grow</button>
+  </div>
+
+  <div class="result" id="result">
+    <div>Your balance after <span id="yearsOut">20</span> years</div>
+    <div class="big"><span id="finalBal">$0</span></div>
+    <table>
+      <tr><td>Total you put in</td><td class="num" id="contributed">$0</td></tr>
+      <tr><td>Interest earned</td><td class="num" id="interest">$0</td></tr>
+      <tr><td>Your money multiplied by</td><td class="num" id="multiple">—</td></tr>
+    </table>
+    <h2>Growth by year</h2>
+    <table id="schedule">
+      <tr><th>Year</th><th class="num">You put in</th><th class="num">Balance</th></tr>
+    </table>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Each period, your balance grows by the interest rate, and your new contributions are added too. Contributions are added at the end of each compounding period. Try changing the years — the last 10 years usually add more than the first 10, because compounding accelerates.</p>
+  <div class="note">For education only — not investment advice. Real returns go up and down, and past performance doesn't guarantee future results.</div>
+</main>
+<footer><p><a href="index.html">Free US Calculators</a> — no sign-up, nothing you type is sent anywhere.</p></footer>
+<script>
+const fmt = n => "$" + Math.round(n).toLocaleString("en-US");
+function calc() {
+  const P = Math.max(0, parseFloat(document.getElementById("principal").value) || 0);
+  const monthly = Math.max(0, parseFloat(document.getElementById("monthly").value) || 0);
+  const r = Math.max(0, parseFloat(document.getElementById("rate").value) || 0) / 100;
+  const years = Math.max(1, Math.min(60, parseInt(document.getElementById("years").value) || 20));
+  const n = parseInt(document.getElementById("freq").value);
+  const i = r / n;                 // rate per period
+  const pmt = monthly * 12 / n;    // contribution per period
+  const N = n * years;
+  let finalBal;
+  if (i === 0) finalBal = P + pmt * N;
+  else finalBal = P * Math.pow(1 + i, N) + pmt * (Math.pow(1 + i, N) - 1) / i;
+  const contributed = P + monthly * 12 * years;
+  const interest = finalBal - contributed;
+  document.getElementById("yearsOut").textContent = years;
+  document.getElementById("finalBal").textContent = fmt(finalBal);
+  document.getElementById("contributed").textContent = fmt(contributed);
+  document.getElementById("interest").textContent = fmt(interest);
+  document.getElementById("multiple").textContent = contributed > 0 ? (finalBal / contributed).toFixed(2) + "×" : "—";
+  // yearly schedule (recompute year by year)
+  let bal = P, rows = "";
+  for (let y = 1; y <= years; y++) {
+    for (let p = 0; p < n; p++) {
+      bal = bal * (1 + i) + pmt;
+    }
+    rows += `<tr><td>${y}</td><td class="num">${fmt(P + monthly * 12 * y)}</td><td class="num">${fmt(bal)}</td></tr>`;
+  }
+  document.getElementById("schedule").innerHTML =
+    `<tr><th>Year</th><th class="num">You put in</th><th class="num">Balance</th></tr>` + rows;
+  document.getElementById("result").classList.add("show");
+}
+calc();
+</script>
+</body>
+</html>

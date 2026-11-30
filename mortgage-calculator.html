@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mortgage Calculator — Monthly Payment &amp; Total Interest (Free)</title>
+<meta name="description" content="Free mortgage calculator. Enter home price, down payment, rate and term to see your monthly payment, total interest, and year-by-year payoff schedule.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Free US Calculators</a>
+  <span>Simple, free tools — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">← All calculators</a></p>
+  <h1>Mortgage Calculator</h1>
+  <p class="lead">What will your monthly payment be — and how much interest will you pay in total?</p>
+
+  <div class="card">
+    <label for="price">Home price ($)</label>
+    <input type="number" id="price" min="0" step="1000" value="400000" inputmode="decimal">
+    <label for="down">Down payment ($)</label>
+    <input type="number" id="down" min="0" step="1000" value="80000" inputmode="decimal">
+    <label for="rate">Interest rate (% per year)</label>
+    <input type="number" id="rate" min="0" max="30" step="0.01" value="6.5" inputmode="decimal">
+    <label for="years">Loan term (years)</label>
+    <select id="years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option><option value="10">10 years</option></select>
+    <label for="tax">Property tax ($ per year) — optional</label>
+    <input type="number" id="tax" min="0" step="100" value="4800" inputmode="decimal">
+    <label for="ins">Homeowners insurance ($ per year) — optional</label>
+    <input type="number" id="ins" min="0" step="100" value="1800" inputmode="decimal">
+    <label for="hoa">HOA dues ($ per month) — optional</label>
+    <input type="number" id="hoa" min="0" step="10" value="0" inputmode="decimal">
+    <button onclick="calc()">Calculate payment</button>
+  </div>
+
+  <div class="result" id="result">
+    <div>Your total monthly payment</div>
+    <div class="big"><span id="totalMonthly">$0</span> <small>/ month</small></div>
+    <table>
+      <tr><td>Loan amount</td><td class="num" id="loanAmt">$0</td></tr>
+      <tr><td>Principal &amp; interest</td><td class="num" id="pi">$0</td></tr>
+      <tr><td>Property tax</td><td class="num" id="taxM">$0</td></tr>
+      <tr><td>Homeowners insurance</td><td class="num" id="insM">$0</td></tr>
+      <tr><td>HOA dues</td><td class="num" id="hoaM">$0</td></tr>
+      <tr><td><strong>Total interest over the loan</strong></td><td class="num"><strong id="totalInt">$0</strong></td></tr>
+      <tr><td>Total of all payments</td><td class="num" id="totalPaid">$0</td></tr>
+      <tr><td>Payoff date</td><td class="num" id="payoff">—</td></tr>
+    </table>
+    <h2>Payoff schedule (by year)</h2>
+    <table id="schedule">
+      <tr><th>Year</th><th class="num">Interest paid</th><th class="num">Principal paid</th><th class="num">Balance left</th></tr>
+    </table>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Principal &amp; interest use the standard amortization formula. Taxes and insurance are divided by 12 and added to the monthly payment. The schedule shows how each year's payments split between interest and principal — early on, most of your payment is interest.</p>
+  <div class="note">For education only — not financial advice. Actual lender quotes include fees, PMI, and exact tax figures.</div>
+</main>
+<footer><p><a href="index.html">Free US Calculators</a> — no sign-up, nothing you type is sent anywhere.</p></footer>
+<script>
+const fmt = n => "$" + Math.round(n).toLocaleString("en-US");
+function calc() {
+  const price = Math.max(0, parseFloat(document.getElementById("price").value) || 0);
+  const down = Math.min(price, Math.max(0, parseFloat(document.getElementById("down").value) || 0));
+  const rate = Math.max(0, parseFloat(document.getElementById("rate").value) || 0) / 100;
+  const years = parseInt(document.getElementById("years").value);
+  const tax = Math.max(0, parseFloat(document.getElementById("tax").value) || 0);
+  const ins = Math.max(0, parseFloat(document.getElementById("ins").value) || 0);
+  const hoa = Math.max(0, parseFloat(document.getElementById("hoa").value) || 0);
+  const principal = price - down;
+  const n = years * 12, r = rate / 12;
+  const pi = r === 0 ? principal / n : principal * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+  const taxM = tax / 12, insM = ins / 12;
+  const totalM = pi + taxM + insM + hoa;
+  const totalInt = pi * n - principal;
+  document.getElementById("totalMonthly").textContent = fmt(totalM);
+  document.getElementById("loanAmt").textContent = fmt(principal);
+  document.getElementById("pi").textContent = fmt(pi);
+  document.getElementById("taxM").textContent = fmt(taxM);
+  document.getElementById("insM").textContent = fmt(insM);
+  document.getElementById("hoaM").textContent = fmt(hoa);
+  document.getElementById("totalInt").textContent = fmt(totalInt);
+  document.getElementById("totalPaid").textContent = fmt(pi * n + tax + ins * years + hoa * n);
+  const payoff = new Date();
+  payoff.setFullYear(payoff.getFullYear() + years);
+  document.getElementById("payoff").textContent = payoff.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  // yearly amortization
+  let bal = principal, rows = "";
+  for (let y = 1; y <= years; y++) {
+    let intY = 0, prinY = 0;
+    for (let m = 0; m < 12 && bal > 0.005; m++) {
+      const intM = bal * r;
+      const prinM = Math.min(pi - intM, bal);
+      intY += intM; prinY += prinM; bal -= prinM;
+    }
+    rows += `<tr><td>${y}</td><td class="num">${fmt(intY)}</td><td class="num">${fmt(prinY)}</td><td class="num">${fmt(Math.max(0, bal))}</td></tr>`;
+  }
+  document.getElementById("schedule").innerHTML =
+    `<tr><th>Year</th><th class="num">Interest paid</th><th class="num">Principal paid</th><th class="num">Balance left</th></tr>` + rows;
+  document.getElementById("result").classList.add("show");
+}
+calc();
+</script>
+</body>
+</html>

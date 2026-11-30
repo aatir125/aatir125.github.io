@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dog Age Calculator — Dog Years to Human Years (Free)</title>
+<meta name="description" content="Free dog age calculator. Enter your dog's age and size to see how old they are in human years — small, medium, and large dogs age differently.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Free US Calculators</a>
+  <span>Simple, free tools — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">← All calculators</a></p>
+  <h1>Dog Age Calculator</h1>
+  <p class="lead">How old is your dog in human years? It depends on their size — small dogs age slower than large dogs.</p>
+
+  <div class="card">
+    <label for="dogYears">Your dog's age — years</label>
+    <input type="number" id="dogYears" min="0" max="30" step="1" value="5" inputmode="decimal">
+    <label for="dogMonths">Your dog's age — extra months</label>
+    <input type="number" id="dogMonths" min="0" max="11" step="1" value="0" inputmode="decimal">
+    <label for="size">Your dog's size</label>
+    <select id="size">
+      <option value="small">Small — under 20 lbs (e.g. Chihuahua, Pug)</option>
+      <option value="medium" selected>Medium — 20 to 50 lbs (e.g. Beagle, Cocker Spaniel)</option>
+      <option value="large">Large — over 50 lbs (e.g. Labrador, German Shepherd)</option>
+    </select>
+    <button onclick="calc()">Calculate human age</button>
+  </div>
+
+  <div class="result" id="result">
+    <div>Your dog's age in human years</div>
+    <div class="big"><span id="humanAge">0</span> <small>human years</small></div>
+    <div id="stage">—</div>
+    <table>
+      <tr><td>Your dog's age</td><td class="num" id="dogAge">—</td></tr>
+      <tr><td>The old "× 7" rule would say</td><td class="num" id="timesSeven">—</td></tr>
+    </table>
+    <p id="tip" style="margin-top:12px;"></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p>The first year of a dog's life equals about 15 human years, the second year adds about 9 more, and each year after that adds about 4 (small dogs), 5 (medium dogs), or 6 (large dogs) human years. That's why the old "multiply by 7" rule is wrong — a 1-year-old dog is already a teenager in human terms, and big dogs age faster in their later years.</p>
+  <div class="note">For fun and general guidance — not veterinary advice. Your vet knows your dog best.</div>
+</main>
+<footer><p><a href="index.html">Free US Calculators</a> — no sign-up, nothing you type is sent anywhere.</p></footer>
+<script>
+const RATE = { small: 4, medium: 5, large: 6 };
+function humanYears(age, size) {
+  if (age <= 0) return 0;
+  if (age < 1) return 15 * age;
+  if (age < 2) return 15 + 9 * (age - 1);
+  return 24 + RATE[size] * (age - 2);
+}
+function calc() {
+  const y = Math.max(0, parseFloat(document.getElementById("dogYears").value) || 0);
+  const m = Math.max(0, Math.min(11, parseFloat(document.getElementById("dogMonths").value) || 0));
+  const size = document.getElementById("size").value;
+  const age = y + m / 12;
+  const human = humanYears(age, size);
+  const rounded = Math.round(human * 10) / 10;
+  document.getElementById("humanAge").textContent = rounded;
+  document.getElementById("dogAge").textContent = y + " yrs" + (m ? " " + m + " mo" : "");
+  document.getElementById("timesSeven").textContent = Math.round(age * 7 * 10) / 10 + " human years";
+  let stage, tip;
+  if (human < 15) { stage = "🐶 Life stage: Puppy / young dog"; tip = "Puppies need training, socialization, and puppy food — enjoy the chaos!"; }
+  else if (human < 40) { stage = "🐕 Life stage: Young adult"; tip = "An adult dog in their prime — daily exercise and regular vet check-ups keep them there."; }
+  else if (human < 60) { stage = "🐕‍🦺 Life stage: Mature adult"; tip = "Still active, but watch their weight and joints — this is when good food really matters."; }
+  else { stage = "🧓 Life stage: Senior dog"; tip = "Senior dogs need softer beds, joint support, shorter walks, and twice-yearly vet visits."; }
+  document.getElementById("stage").textContent = stage;
+  document.getElementById("tip").textContent = tip;
+  document.getElementById("result").classList.add("show");
+}
+calc();
+</script>
+</body>
+</html>
